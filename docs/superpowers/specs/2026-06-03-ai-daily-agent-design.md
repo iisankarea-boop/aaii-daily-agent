@@ -60,7 +60,15 @@ This keeps the report quality high without requiring a configured model API.
 
 The collector should support source modules, so sources can be added or disabled independently.
 
-### GitHub Search
+Source selection should favor stable, official, or widely used interfaces first. Smaller aggregation platforms can still be useful, but they should not be required for the system to produce a good daily report.
+
+Source tiers:
+
+- Tier 1 core sources: stable sources that should be enabled by default.
+- Tier 2 enrichment sources: useful sources that improve coverage but are not mandatory.
+- Tier 3 experimental aggregators: interesting platforms to try when their interfaces are reachable, but always optional.
+
+### Tier 1: GitHub Search
 
 GitHub is the core source for open source project discovery.
 
@@ -98,27 +106,130 @@ Ranking signals:
 - README keyword match
 - relevance to the four focus areas
 
-### TensorFeed
+GitHub should remain the primary source because it is closest to the engineering artifacts the user needs to evaluate.
 
-TensorFeed should be used as an AI industry and ecosystem signal source where public endpoints are available.
+Reference: https://docs.github.com/en/rest/search/search
+
+### Tier 1: Hugging Face
+
+Hugging Face should be used for model, dataset, Space, and paper ecosystem signals.
 
 Target content:
+
+- models related to agents, RAG, coding, embeddings, reranking, and tool use
+- datasets relevant to evaluation, instruction tuning, code, retrieval, and agents
+- Spaces that demonstrate useful LLM application patterns
+- daily papers or paper discussions where available
+
+Useful fields:
+
+- title or repository/model ID
+- URL
+- task tags
+- likes/downloads where available
+- updated date
+- short description or card metadata
+
+Reference: https://huggingface.co/docs/hub/api
+
+### Tier 1: arXiv
+
+arXiv should be used for research trend discovery, especially for RAG, agents, code generation, evaluation, retrieval, and reasoning.
+
+Target content:
+
+- cs.AI
+- cs.CL
+- cs.SE
+- cs.IR
+- papers matching the configured topic keywords
+
+The collector should only store metadata and links. Codex can later decide which papers are worth mentioning in the report.
+
+Reference: https://info.arxiv.org/help/api/user-manual.html
+
+### Tier 1: Hacker News
+
+Hacker News should be used for developer and startup ecosystem signals. It is useful for finding tools and technical discussions before they appear in polished newsletters.
+
+Initial collection should search recent stories and comments for configured keywords such as `agent`, `RAG`, `LLM`, `coding agent`, `MCP`, `Claude Code`, `Codex`, `retrieval`, and `vector database`.
+
+Preferred interfaces:
+
+- Hacker News Firebase API for official item data
+- Algolia Hacker News Search API for keyword search when needed
+
+References:
+
+- https://github.com/HackerNews/API
+- https://hn.algolia.com/api
+
+### Tier 1: Official AI Company Blogs and Changelogs
+
+Official sources should be used for high-confidence product and platform changes.
+
+Initial official sources:
+
+- OpenAI blog / docs updates
+- Anthropic news / docs updates
+- Google DeepMind blog
+- Hugging Face blog
+- LangChain, LlamaIndex, Vercel AI SDK, and other framework release notes
+
+These sources help identify changes that affect engineering choices, API usage, agent frameworks, model capabilities, and deployment patterns.
+
+### Tier 2: Semantic Scholar
+
+Semantic Scholar should be used as an enrichment source for paper metadata and related papers when arXiv results are promising.
+
+Target content:
+
+- paper abstracts
+- citation and influence metadata where available
+- related papers
+- author and venue metadata
+
+Reference: https://api.semanticscholar.org/api-docs/
+
+### Tier 2: Curated Developer Newsletters and Feeds
+
+Curated feeds can be added later if they provide stable RSS feeds or pages that are easy to parse.
+
+Candidate examples:
+
+- The Batch
+- Latent Space
+- TLDR AI
+- Ben's Bites
+- Papers with Code feeds if available and stable
+
+These should be treated as commentary sources, not primary evidence. Codex should prefer linking to original projects, papers, docs, or announcements.
+
+### Tier 3: Experimental Aggregators
+
+TensorFeed, HubLens, Horizon, and similar platforms should be supported as optional experimental sources.
+
+They may be useful because they already aggregate signals from AI news, GitHub, Hugging Face, Reddit, Hacker News, or papers. However, they should not be required for the daily report because their public interfaces, long-term stability, rate limits, and data provenance may change.
+
+#### TensorFeed
+
+TensorFeed can be used as an AI industry and ecosystem signal source where public endpoints are available.
+
+Possible target content:
 
 - AI news
 - daily summaries
 - Hugging Face trending items
 - papers
-- notable GitHub issues or developer ecosystem signals
-
-The collector should tolerate endpoint changes or outages and record source errors in the raw file.
+- developer ecosystem signals
 
 Reference: https://tensorfeed.ai/developers
 
-### HubLens
+#### HubLens
 
-HubLens should be used as an additional repository discovery source where its public REST API or MCP endpoint is available.
+HubLens can be used as an additional repository discovery source where its public REST API or MCP endpoint is available.
 
-Target content:
+Possible target content:
 
 - topic-based repository discovery
 - trending or highly relevant GitHub projects
@@ -126,11 +237,11 @@ Target content:
 
 Reference: https://www.hublens.org/
 
-### Horizon
+#### Horizon
 
-Horizon should be used as an AI news aggregation source if its public API or project interface is stable enough.
+Horizon can be used as an AI news aggregation source if its public API or project interface is stable enough.
 
-Target content:
+Possible target content:
 
 - AI news
 - Hacker News / Reddit / GitHub / Hugging Face style ecosystem signals
@@ -142,12 +253,10 @@ Reference: https://github.com/adithya-s-k/Horizon
 
 These should be easy to add later:
 
-- Hugging Face Papers
-- arXiv cs.AI and cs.CL
-- OpenAI official blog
-- Anthropic official blog
-- Google DeepMind blog
 - Hacker News AI-related stories
+- Reddit developer communities, only if access and rate limits are acceptable
+- Product Hunt, only if the signal quality proves useful
+- GitHub release feeds for specific watched repositories
 
 ## Configuration
 
