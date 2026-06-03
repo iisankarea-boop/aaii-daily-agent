@@ -11,11 +11,32 @@ class RenderTests(unittest.TestCase):
             root = Path(tmp)
             md = root / "report.md"
             html = root / "report.html"
-            md.write_text("# 今日结论\n\n- Agent <tool>\n", encoding="utf-8")
+            md.write_text("# Today\n\n- Agent <tool>\n", encoding="utf-8")
 
             render_markdown_to_html(md, html)
 
             content = html.read_text(encoding="utf-8")
 
-        self.assertIn("<h1>今日结论</h1>", content)
+        self.assertIn("<h1>Today</h1>", content)
         self.assertIn("Agent &lt;tool&gt;", content)
+
+    def test_render_markdown_table_as_html_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            md = root / "report.md"
+            html = root / "report.html"
+            md.write_text(
+                "| Project | Score | Verdict |\n"
+                "|---|---:|---|\n"
+                "| Lite Harness | 4 | Try today |\n",
+                encoding="utf-8",
+            )
+
+            render_markdown_to_html(md, html)
+
+            content = html.read_text(encoding="utf-8")
+
+        self.assertIn("<table>", content)
+        self.assertIn("<th>Project</th>", content)
+        self.assertIn("<td>Lite Harness</td>", content)
+        self.assertNotIn("<p>| Project | Score | Verdict |</p>", content)
