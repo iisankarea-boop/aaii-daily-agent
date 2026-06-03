@@ -8,9 +8,9 @@ sources:
     limit: 20
     timeout_seconds: 12
   arxiv:
-    enabled: true
-    limit: 20
-    timeout_seconds: 12
+    enabled: false
+    limit: 10
+    timeout_seconds: 10
   hugging_face:
     enabled: true
     limit: 20

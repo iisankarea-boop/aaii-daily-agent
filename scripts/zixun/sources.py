@@ -24,18 +24,37 @@ def default_source_functions():
 def collect_github(config: dict[str, Any], topics: list[dict[str, Any]]) -> list[SourceItem]:
     limit = int(config.get("limit", 20))
     timeout = int(config.get("timeout_seconds", 12))
-    query = _topic_query(topics) + " in:name,description,readme"
-    params = urlencode({"q": query, "sort": "updated", "order": "desc", "per_page": min(limit, 50)})
-    data = fetch_json(f"https://api.github.com/search/repositories?{params}", timeout)
-    return parse_github_repositories(data, [topic["id"] for topic in topics])[:limit]
+    topic_ids = [topic["id"] for topic in topics]
+    items: list[SourceItem] = []
+    keywords = _topic_keywords(topics)[: min(limit, 4)]
+    per_page = max(1, min(10, limit // max(1, len(keywords))))
+    for keyword in keywords:
+        if len(items) >= limit:
+            break
+        query = f'"{keyword}" in:name,description,readme'
+        params = urlencode({"q": query, "sort": "updated", "order": "desc", "per_page": per_page})
+        data = fetch_json(f"https://api.github.com/search/repositories?{params}", timeout)
+        items.extend(parse_github_repositories(data, topic_ids))
+    return items[:limit]
 
 
 def collect_hacker_news(config: dict[str, Any], topics: list[dict[str, Any]]) -> list[SourceItem]:
     limit = int(config.get("limit", 20))
     timeout = int(config.get("timeout_seconds", 12))
-    query = quote_plus(" ".join(_topic_keywords(topics)[:12]))
-    data = fetch_json(f"https://hn.algolia.com/api/v1/search_by_date?query={query}&tags=story&hitsPerPage={limit}", timeout)
-    return parse_hn_hits(data, [topic["id"] for topic in topics])[:limit]
+    topic_ids = [topic["id"] for topic in topics]
+    items: list[SourceItem] = []
+    keywords = _topic_keywords(topics)[: min(limit, 4)]
+    per_page = max(1, min(10, limit // max(1, len(keywords))))
+    for keyword in keywords:
+        if len(items) >= limit:
+            break
+        query = quote_plus(keyword)
+        data = fetch_json(
+            f"https://hn.algolia.com/api/v1/search_by_date?query={query}&tags=story&hitsPerPage={per_page}",
+            timeout,
+        )
+        items.extend(parse_hn_hits(data, topic_ids))
+    return items[:limit]
 
 
 def collect_arxiv(config: dict[str, Any], topics: list[dict[str, Any]]) -> list[SourceItem]:
@@ -51,16 +70,24 @@ def collect_arxiv(config: dict[str, Any], topics: list[dict[str, Any]]) -> list[
             "sortOrder": "descending",
         }
     )
-    text = fetch_text(f"https://export.arxiv.org/api/query?{params}", timeout)
+    text = fetch_text(f"http://export.arxiv.org/api/query?{params}", timeout, verify_tls=False)
     return parse_arxiv_feed(text, [topic["id"] for topic in topics])[:limit]
 
 
 def collect_hugging_face(config: dict[str, Any], topics: list[dict[str, Any]]) -> list[SourceItem]:
     limit = int(config.get("limit", 20))
     timeout = int(config.get("timeout_seconds", 12))
-    query = quote_plus(" ".join(_topic_keywords(topics)[:4]))
-    data = fetch_json(f"https://huggingface.co/api/models?search={query}&sort=lastModified&limit={limit}", timeout)
-    return _parse_hugging_face_models(data, [topic["id"] for topic in topics])[:limit]
+    topic_ids = [topic["id"] for topic in topics]
+    items: list[SourceItem] = []
+    keywords = _topic_keywords(topics)[: min(limit, 4)]
+    per_page = max(1, min(10, limit // max(1, len(keywords))))
+    for keyword in keywords:
+        if len(items) >= limit:
+            break
+        query = quote_plus(keyword)
+        data = fetch_json(f"https://huggingface.co/api/models?search={query}&sort=lastModified&limit={per_page}", timeout)
+        items.extend(_parse_hugging_face_models(data, topic_ids))
+    return items[:limit]
 
 
 def collect_official_feeds(config: dict[str, Any], topics: list[dict[str, Any]]) -> list[SourceItem]:
@@ -202,10 +229,6 @@ def _parse_rss_feed(xml_text: str, feed_url: str, topic_ids: list[str]) -> list[
             )
         )
     return [item for item in items if item.url]
-
-
-def _topic_query(topics: list[dict[str, Any]]) -> str:
-    return " OR ".join(f'"{keyword}"' for keyword in _topic_keywords(topics)[:10])
 
 
 def _topic_keywords(topics: list[dict[str, Any]]) -> list[str]:
