@@ -1,0 +1,25 @@
+sources:
+  github:
+    enabled: true
+    limit: 20
+    timeout_seconds: 12
+  hacker_news:
+    enabled: true
+    limit: 20
+    timeout_seconds: 12
+  arxiv:
+    enabled: true
+    limit: 20
+    timeout_seconds: 12
+  hugging_face:
+    enabled: true
+    limit: 20
+    timeout_seconds: 12
+  official_feeds:
+    enabled: true
+    limit: 20
+    timeout_seconds: 12
+  experimental_aggregators:
+    enabled: false
+    limit: 20
+    timeout_seconds: 12

@@ -1,0 +1,37 @@
+topics:
+  - id: ai_agent
+    name: AI Agent
+    keywords:
+      - agent
+      - autonomous agent
+      - tool use
+      - workflow
+      - multi-agent
+      - MCP
+  - id: rag
+    name: RAG / knowledge base
+    keywords:
+      - RAG
+      - retrieval
+      - vector database
+      - knowledge base
+      - embeddings
+      - rerank
+  - id: llm_app
+    name: LLM application development
+    keywords:
+      - LLM app
+      - prompt
+      - eval
+      - observability
+      - workflow
+      - structured output
+  - id: ai_coding
+    name: AI coding
+    keywords:
+      - coding agent
+      - code generation
+      - code review
+      - developer tool
+      - IDE
+      - pair programming
