@@ -2,7 +2,7 @@
 
 本项目是一个半自动 AI 信息日报工具。
 
-它每天先用本地脚本采集 GitHub、Hacker News、Hugging Face、官方博客等公开信号，生成原始材料。随后你在 Codex 里触发分析，由 Codex 负责筛选、总结、打分并写成本地 Markdown/HTML 报告。
+它每天先用本地脚本采集 GitHub、Hacker News、Hugging Face、官方博客、AI 新闻媒体和大厂 AI 博客等公开信号，生成原始材料。随后你在 Codex 里触发分析，由 Codex 负责筛选、总结、打分并写成本地 Markdown/HTML 报告。
 
 arXiv 客户端已经实现，但当前网络环境下 arXiv API 容易超时，所以默认关闭。需要时可以在 `config/sources.yaml` 里把 `arxiv.enabled` 改成 `true`。
 
@@ -12,6 +12,7 @@ arXiv 客户端已经实现，但当前网络环境下 arXiv API 容易超时，
 - RAG / 知识库
 - LLM 应用开发
 - AI 编程
+- 数据工程 / 爬虫 / 数据抽取
 
 关键词配置在 `config/topics.yaml`。
 
@@ -37,12 +38,18 @@ data/seen/links.json
 
 某个来源失败时，脚本不会中断；失败状态会记录在 raw JSON 的 `source_runs` 里。
 
+GitHub 默认采集 `https://github.com/trending?since=daily`。为了减少低质量噪声，`config/sources.yaml` 里的默认规则是：
+
+- 总 stars >= 1000 的项目保留
+- 总 stars 较低但今日新增 stars >= 100 的项目保留
+- 总 stars 和今日新增 stars 都低的项目默认不进入 raw 结果
+
 ## 让 Codex 生成日报
 
 采集完成后，在 Codex 里说：
 
 ```text
-生成今天 AI 日报
+按 prompts/daily_report.md 生成今天 AI 日报
 ```
 
 Codex 会读取当天的 raw 和 brief 文件，输出：
@@ -55,11 +62,21 @@ reports/YYYY-MM-DD.html
 日报建议包含：
 
 - 今日结论
+- 今日大事
 - 开源项目精选
+- 数据 / 爬虫 / ingestion
 - AI 圈动态
 - 项目雷达评分
 - 可行动清单
 - 原始来源索引
+
+日报生成规则固化在 `prompts/daily_report.md`，包括：
+
+- 今日大事筛选
+- GitHub stars / stars_today 过滤
+- 数据 / 爬虫 / ingestion 分类
+- OpenAI / Codex / ChatGPT 发布提级规则
+- 输出结构和验证清单
 
 ## 渲染 HTML
 

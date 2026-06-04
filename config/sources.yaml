@@ -3,6 +3,8 @@ sources:
     enabled: true
     limit: 20
     timeout_seconds: 12
+    min_stars: 1000
+    min_stars_today_for_low_star: 100
   hacker_news:
     enabled: true
     limit: 20
@@ -18,6 +20,10 @@ sources:
   official_feeds:
     enabled: true
     limit: 20
+    timeout_seconds: 12
+  ai_news:
+    enabled: true
+    limit: 30
     timeout_seconds: 12
   experimental_aggregators:
     enabled: false

@@ -35,3 +35,15 @@ topics:
       - developer tool
       - IDE
       - pair programming
+  - id: data_engineering
+    name: Data engineering / crawling
+    keywords:
+      - crawler
+      - scraping
+      - web scraping
+      - data pipeline
+      - data ingestion
+      - ETL
+      - document parsing
+      - PDF to Markdown
+      - data extraction
