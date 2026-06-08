@@ -209,6 +209,40 @@ HN 分数低的项目可以提思路，但要标注风险。
 - 对 OpenAI / Codex / ChatGPT 的表述必须准确。不要把 “Codex role-specific plugins / Sites / annotations 进入 Codex 和 ChatGPT 生态” 简化成未经核实的“Codex 集成进 GPT”。
 - 如果某条新闻来自媒体而非官方，优先寻找官方链接；找不到时可用媒体链接，但要标明来源。
 
+## Agent 早期信号预警
+
+每天必须单独检查 Agent 工程范式信号。如果出现以下方向，不要只当成普通项目或普通新闻处理：
+
+- prompt / system prompt / prompt compiler / prompt routing
+- skills / skill registry / skill marketplace / skill routing
+- MCP / connector / tool protocol / tool calling
+- harness / eval harness / agent runtime / workflow engine
+- sandbox / browser use / computer use
+- memory / context engineering / context compression
+- human-in-the-loop / approval / signing / irreversible action control
+- prompt injection defense / tool permission / agent security
+- multi-agent orchestration
+- tracing / replay / observability
+- token cost / context cost / inference cost governance
+
+如果发现这类信号，日报中增加或保留这个模块：
+
+```markdown
+## Agent 早期信号预警
+
+| 信号 | 类型 | 为什么重要 | 成熟度 | 是否需要立刻跟进 |
+|---|---|---|---|---|
+| ... | ... | ... | ... | ... |
+```
+
+判断标准：
+
+- “早期但可能成为基础设施”的项目可以进入预警，即使还没有完全成熟。
+- 总 stars 较少但一天新增 stars 很高、来自可信团队、或切中 Agent 关键环节的项目，要标记为“需要立刻核验”。
+- 对 prompt、skills、MCP、harness、runtime、sandbox、memory、eval、security、observability、cost control 这些范式变化保持高敏感度。
+- 说明它可能补齐 Agent 工程链路的哪一块：意图表达、工具连接、执行环境、评测、权限、安全、记忆、成本或可观测性。
+- 明确区分“新闻噪声”“早期 demo”“可试用工具”“可能成为工程标准”。
+
 ## 验证清单
 
 完成前必须确认：
@@ -220,3 +254,4 @@ HN 分数低的项目可以提思路，但要标注风险。
 - 报告里包含当天 raw JSON 的来源状态
 - 重要 OpenAI / Codex / ChatGPT 发布没有被漏掉或低估
 - GitHub 主榜遵守 stars / stars_today 规则
+- 已检查 Agent 早期信号预警，尤其是 prompt、skills、MCP、harness、runtime、sandbox、memory、eval、安全、观测和成本治理

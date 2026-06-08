@@ -92,6 +92,41 @@ python scripts/render_html.py reports/2026-06-03.md
 python scripts/render_html.py reports/2026-06-03.md reports/2026-06-03.html
 ```
 
+## 生成周报上下文
+
+周报会复用已有日报和原始采集数据，不会重新联网采集。默认生成结束日期所在周之前的完整自然周，也就是上周一到上周日。
+
+```powershell
+python scripts/build_weekly_context.py --end-date 2026-06-08
+```
+
+输出：
+
+```text
+data/weekly/2026-06-01_to_2026-06-07-context.md
+```
+
+随后在 Codex 里说：
+
+```text
+按 prompts/weekly_report.md 生成本周 AI 周报
+```
+
+Codex 会输出：
+
+```text
+reports/weekly/2026-06-01_to_2026-06-07.md
+reports/weekly/2026-06-01_to_2026-06-07.html
+```
+
+周报重点不是拼接七份日报，而是分析一周趋势，尤其是 Agent 发展方向。需要优先捕捉 prompt、skills、MCP、harness、runtime、sandbox、memory、eval、安全、观测和成本治理等早期工程信号。
+
+如果你确实想做滚动窗口，可以显式传入天数：
+
+```powershell
+python scripts/build_weekly_context.py --end-date 2026-06-08 --days 7
+```
+
 ## 半自动计划任务
 
 你可以用 Windows 任务计划程序每天固定时间运行：
@@ -121,3 +156,4 @@ python -m unittest discover -s tests -v
 - 来源失败隔离
 - GitHub / Hacker News / arXiv 解析
 - Markdown 到 HTML 渲染
+- 周报上下文生成
